@@ -1,0 +1,1 @@
+{"bind":"0.0.0.0","port":9000,"upload_dir":"/data/uploads","single_file_max_mb":2048,"total_capacity_gb":30,"retention_hours":168,"max_filename_length":255}

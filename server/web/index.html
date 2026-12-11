@@ -1,0 +1,2371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f7f8fa">
+<meta name="description" content="xFile Transfer 临时文件中转站">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<title>xFile Transfer</title>
+
+<style>
+:root {
+    color-scheme: light;
+    --bg: #f5f6f8;
+    --card: #ffffff;
+    --text: #1f2328;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --danger: #dc2626;
+    --danger-hover: #b91c1c;
+    --success: #15803d;
+    --warning: #b45309;
+    --shadow: 0 8px 30px rgba(15, 23, 42, 0.07);
+    --radius: 14px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family:
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        "Microsoft YaHei",
+        "PingFang SC",
+        "Noto Sans CJK SC",
+        Arial,
+        sans-serif;
+    line-height: 1.5;
+}
+
+button,
+input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.app {
+    width: min(1180px, calc(100% - 28px));
+    margin: 24px auto 40px;
+}
+
+header {
+    margin-bottom: 18px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.brand-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    background: var(--primary);
+    color: white;
+    font-weight: 700;
+    font-size: 20px;
+}
+
+.brand h1 {
+    margin: 0;
+    font-size: 25px;
+    letter-spacing: -0.3px;
+}
+
+.subtitle {
+    margin: 5px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.device-box {
+    margin-top: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.device-box .device-label {
+    font-size: 14px;
+    color: #374151;
+    font-weight: 600;
+}
+
+.device-box .device-name {
+    font-size: 14px;
+    font-weight: 600;
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--card);
+    min-width: 120px;
+    text-align: center;
+    cursor: pointer;
+}
+
+.modal-input {
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 12px;
+    padding: 9px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 15px;
+    background: var(--card);
+    color: inherit;
+}
+
+.device-hint {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+.info-card {
+    padding: 18px;
+    margin-bottom: 16px;
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    align-items: center;
+}
+
+.info-text {
+    color: #374151;
+    font-size: 14px;
+}
+
+.info-text strong {
+    color: var(--text);
+}
+
+.storage {
+    min-width: 230px;
+}
+
+.storage-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+
+.storage-bar {
+    height: 8px;
+    background: #eef0f3;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.storage-bar > div {
+    height: 100%;
+    width: 0;
+    background: var(--primary);
+    border-radius: inherit;
+    transition: width 0.25s ease;
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    padding: 14px;
+    margin-bottom: 12px;
+}
+
+.btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    border-radius: 10px;
+    padding: 9px 14px;
+    min-height: 40px;
+    transition: 0.15s ease;
+}
+
+.btn:hover:not(:disabled) {
+    background: #f7f8fa;
+}
+
+.btn-primary {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: #fff;
+}
+
+.btn-primary:hover:not(:disabled) {
+    background: var(--primary-hover);
+}
+
+.btn-danger {
+    border-color: #fecaca;
+    color: var(--danger);
+    background: #fff;
+}
+
+.btn-danger:hover:not(:disabled) {
+    background: #fef2f2;
+    border-color: #fca5a5;
+}
+
+.btn-small {
+    min-height: 34px;
+    padding: 7px 10px;
+    font-size: 13px;
+}
+
+.breadcrumb-card {
+    padding: 12px 14px;
+    margin-bottom: 12px;
+}
+
+.breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    font-size: 14px;
+}
+
+.breadcrumb-label {
+    color: var(--muted);
+    padding: 4px 2px 4px 0;
+}
+
+.breadcrumb {
+    color: var(--primary);
+    background: transparent;
+    border: 0;
+    padding: 4px 6px;
+    border-radius: 7px;
+}
+
+.home-breadcrumb {
+    font-size: 18px;
+    line-height: 1;
+    padding: 3px 5px;
+}
+
+.breadcrumb:hover {
+    background: #eff6ff;
+}
+
+.separator {
+    color: #9ca3af;
+}
+
+.list-card {
+    overflow: hidden;
+}
+
+.list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+}
+
+.current-folder {
+    font-weight: 600;
+}
+
+.item-count {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.list-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+}
+
+.list-body {
+    width: 100%;
+}
+
+.list-row {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) auto auto;
+    gap: 12px;
+    align-items: center;
+    padding: 13px 16px;
+    border-bottom: 1px solid #eef0f2;
+}
+
+.list-row:last-child {
+    border-bottom: 0;
+}
+
+.checkbox-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.checkbox-wrap input {
+    width: 18px;
+    height: 18px;
+}
+
+.item-main {
+    min-width: 0;
+}
+
+.item-title-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.item-icon {
+    flex: 0 0 auto;
+    font-size: 20px;
+}
+
+.item-name {
+    font-weight: 600;
+    word-break: break-word;
+}
+
+.item-meta {
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px 12px;
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    padding: 2px 7px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.badge-latest {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.badge-version {
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+.badge-duplicate {
+    background: #fff7ed;
+    color: #9a3412;
+}
+
+.item-time {
+    color: var(--muted);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.item-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.folder-row {
+    cursor: pointer;
+}
+
+.folder-row:hover {
+    background: #fafafa;
+}
+
+.folder-name {
+    font-weight: 600;
+}
+
+.empty {
+    padding: 46px 20px;
+    text-align: center;
+    color: var(--muted);
+}
+
+.empty-icon {
+    font-size: 36px;
+    margin-bottom: 9px;
+}
+
+.progress-panel {
+    display: none;
+    padding: 14px 16px;
+    border-top: 1px solid var(--border);
+    background: #fafbfc;
+}
+
+.progress-panel.visible {
+    display: block;
+}
+
+.progress-title {
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.progress-line {
+    height: 8px;
+    background: #e5e7eb;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.progress-line > div {
+    height: 100%;
+    width: 0;
+    background: var(--primary);
+    transition: width 0.18s ease;
+}
+
+.progress-status {
+    margin-top: 7px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.footer-note {
+    text-align: center;
+    margin-top: 16px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 23, 42, 0.38);
+}
+
+.modal-backdrop.visible {
+    display: flex;
+}
+
+.modal {
+    width: min(460px, 100%);
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(15, 23, 42, 0.25);
+    overflow: hidden;
+}
+
+.modal-header {
+    padding: 17px 18px 10px;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.modal-body {
+    padding: 0 18px 17px;
+    color: #4b5563;
+    white-space: pre-line;
+    font-size: 14px;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 12px 18px 16px;
+    border-top: 1px solid var(--border);
+}
+
+.modal.success .modal-header {
+    color: var(--success);
+}
+
+.modal.warning .modal-header {
+    color: var(--warning);
+}
+
+.modal.danger .modal-header {
+    color: var(--danger);
+}
+
+.toast-container {
+    position: fixed;
+    z-index: 1100;
+    right: 18px;
+    bottom: 18px;
+    width: min(360px, calc(100% - 36px));
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.toast {
+    background: #1f2937;
+    color: #fff;
+    border-radius: 11px;
+    padding: 11px 13px;
+    font-size: 13px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.2);
+    animation: toast-in 0.18s ease-out;
+}
+
+@keyframes toast-in {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.hidden {
+    display: none !important;
+}
+
+@media (max-width: 760px) {
+    .app {
+        width: min(100% - 16px, 1180px);
+        margin-top: 12px;
+    }
+
+    .info-row {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .storage {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .list-row {
+        grid-template-columns: 32px minmax(0, 1fr) auto;
+    }
+
+    .item-time {
+        display: none;
+    }
+
+    .item-actions {
+        grid-column: 2 / -1;
+        justify-content: flex-start;
+    }
+
+    .list-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .list-header-actions {
+        width: 100%;
+        margin-left: 0;
+        justify-content: space-between;
+    }
+}
+
+@media (max-width: 480px) {
+    .brand h1 {
+        font-size: 22px;
+    }
+
+    .subtitle {
+        font-size: 13px;
+    }
+
+    .toolbar {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .toolbar .btn {
+        width: 100%;
+    }
+
+    .list-row {
+        padding: 12px;
+    }
+
+    .item-meta {
+        gap: 5px 8px;
+    }
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+    <header>
+        <div class="brand">
+            <div class="brand-icon">xF</div>
+            <div>
+                <h1>xFile Transfer</h1>
+                <p class="subtitle">轻量、临时、方便的文件中转</p>
+            </div>
+        </div>
+        <div class="device-box">
+            <span class="device-label">本机</span>
+            <span id="deviceNameLabel" class="device-name" title="点击改名">未命名设备</span>
+        </div>
+    </header>
+
+    <section class="card info-card">
+        <div class="info-row">
+            <div class="info-text">
+                <strong>文件周转说明</strong><br>
+                <strong>传输限制：</strong>单个 Task 总量最多 <strong>2 GiB</strong>，<strong>文件数量不限</strong>。
+                <br>总空间上限 <strong>30 GB</strong>，文件版本保留 <strong>7 天</strong>。
+            </div>
+
+            <div class="storage">
+                <div class="storage-label">
+                    <span>空间使用情况</span>
+                    <span id="storageText">读取中…</span>
+                </div>
+                <div class="storage-bar">
+                    <div id="storageBar"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="card toolbar">
+        <button class="btn btn-primary" id="uploadBtn">＋ 上传文件</button>
+        <button class="btn" id="newFolderBtn">📁 新建文件夹</button>
+        <button class="btn" id="downloadSelectedBtn" disabled>⬇ 下载选中</button>
+        <button class="btn btn-danger" id="deleteSelectedBtn" disabled>🗑 删除选中</button>
+        <button class="btn" id="refreshBtn">↻ 刷新</button>
+
+        <input
+            id="fileInput"
+            type="file"
+            multiple
+            class="hidden"
+        >
+    </section>
+
+    <section class="card breadcrumb-card">
+        <div class="breadcrumbs" id="breadcrumbs"></div>
+    </section>
+
+    <section class="card list-card">
+
+        <div class="list-header">
+            <div class="current-folder" id="currentFolderName">首页</div>
+            <div class="list-header-actions">
+                <button class="btn btn-small" id="selectAllBtn">☑ 全选</button>
+                <div class="item-count" id="itemCount">读取中…</div>
+            </div>
+        </div>
+
+        <div class="list-body" id="listBody"></div>
+
+        <div class="progress-panel" id="progressPanel">
+            <div class="progress-title" id="progressTitle">正在上传…</div>
+            <div class="progress-line">
+                <div id="progressBar"></div>
+            </div>
+            <div class="progress-status" id="progressStatus"></div>
+        </div>
+    </section>
+
+    <div class="footer-note">
+        文件会按照系统规则自动清理；请不要把本服务当作长期网盘使用。
+    </div>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" id="modal">
+        <div class="modal-header" id="modalTitle">提示</div>
+        <div class="modal-body" id="modalBody"></div>
+        <div class="modal-actions" id="modalActions"></div>
+    </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+"use strict";
+
+const state = {
+    currentFolderId: "root",
+    currentData: null,
+    selectedVersionIds: new Set(),
+    uploading: false
+};
+
+const els = {
+    fileInput: document.getElementById("fileInput"),
+    uploadBtn: document.getElementById("uploadBtn"),
+    newFolderBtn: document.getElementById("newFolderBtn"),
+    selectAllBtn: document.getElementById("selectAllBtn"),
+    downloadSelectedBtn: document.getElementById("downloadSelectedBtn"),
+    deleteSelectedBtn: document.getElementById("deleteSelectedBtn"),
+    refreshBtn: document.getElementById("refreshBtn"),
+    breadcrumbs: document.getElementById("breadcrumbs"),
+    currentFolderName: document.getElementById("currentFolderName"),
+    deviceNameLabel: document.getElementById("deviceNameLabel"),
+    itemCount: document.getElementById("itemCount"),
+    listBody: document.getElementById("listBody"),
+    progressPanel: document.getElementById("progressPanel"),
+    progressTitle: document.getElementById("progressTitle"),
+    progressBar: document.getElementById("progressBar"),
+    progressStatus: document.getElementById("progressStatus"),
+    storageText: document.getElementById("storageText"),
+    storageBar: document.getElementById("storageBar"),
+    modalBackdrop: document.getElementById("modalBackdrop"),
+    modal: document.getElementById("modal"),
+    modalTitle: document.getElementById("modalTitle"),
+    modalBody: document.getElementById("modalBody"),
+    modalActions: document.getElementById("modalActions"),
+    toastContainer: document.getElementById("toastContainer")
+};
+
+// __DEVICE_SLICE_BEGIN__
+// Web DeviceID: a SHA-256 hash of six cross-browser, hardware-bound
+// signals plus one fixed field (2026-11-27 decision; the screen
+// signal was removed in fix round 3). A browser page cannot read the
+// OS hostname, a device serial, or a CPU serial, so identity is
+// computed from what the browser CAN see about the machine — and
+// computed FRESH on every upload, never stored anywhere on the
+// client: no localStorage key, no cache. The server registry (hash
+// -> name) is the permanent binding, so the same hash always resolves
+// to the same named folder, and a rename asked once is never asked
+// again. The hash is NOT a credential: it only maps this browser to
+// a device folder under today's date dir.
+// The six signals (no Canvas/Audio fingerprint: those are
+// engine-bound and differ across browsers on the same machine):
+//  (1) GPU model parsed out of the WebGL renderer string (the raw
+//      string format differs per browser, so only the model name is
+//      kept; driver/API tokens are stripped);
+//  (2) hardwareConcurrency; (3) deviceMemory, or "unknown" when the
+//      browser does not expose it; (4) the screen field, fixed to
+//      "not-used" — see below; (5) maxTouchPoints; (6) font-set hash
+//      (a fixed probe set of 38 fonts, measured against generic
+//      fallbacks); (7) platform + timezone.
+// SCREEN IS DELIBERATELY NOT A SIGNAL. Every screen attribute can
+// change without the machine changing: dragging the window between
+// monitors, plugging/unplugging a display, changing resolution, and
+// (before fix round 3) page zoom via devicePixelRatio. Any of those
+// would mint a phantom device and a second rename popup for the
+// same machine. Stability beats discrimination here: the other six
+// signals still distinguish the machines this tool is used on.
+// The hash inputs are FROZEN after deployment: changing them would
+// re-hash every browser into a new device. Nothing is deployed yet
+// (2026-11-27), so removing the screen signal now needs no
+// migration — but after the first deployment, the inputs must not
+// change without an explicit migration plan.
+// This block is self-contained (no DOM access at definition time) so
+// it can be extracted and unit-tested in Node; the DOM wiring lives in
+// initDevice / resolveDevice below.
+const XFILE_DEVICE_NAME_KEY = "xfile-device-name";
+const XFILE_DEFAULT_DEVICE_NAME = "未命名设备";
+// A DeviceID is 64 lowercase hex chars (SHA-256, always — the
+// crypto.subtle path and the pure-JS fallback below both compute
+// SHA-256, so the contract holds in every context).
+const HASH_DEVICE_ID_PATTERN = /^[0-9a-f]{64}$/;
+
+// Stop words that mark the end of the GPU model inside a renderer
+// string: the graphics API / driver tokens that follow the model name.
+const GPU_MODEL_STOP_TOKENS = /^(direct3d\d*|opengl|metal|vulkan|d3d\d*|vs_\d+_\d+|ps_\d+_\d+|angle)$/i;
+
+function parseGpuModel(renderer) {
+    if (typeof renderer !== "string" || !renderer.trim()) return "no-webgl";
+    let s = renderer.trim();
+    // "ANGLE (VENDOR, MODEL ... , API)" — keep the model segment.
+    if (/^angle\s*\(/i.test(s)) {
+        const open = s.indexOf("(");
+        const close = s.lastIndexOf(")");
+        const inner = close > open ? s.slice(open + 1, close) : s.slice(open + 1);
+        const parts = inner.split(",");
+        s = parts.length > 1 ? parts[1].trim() : inner.trim();
+    }
+    // "ANGLE Metal Renderer: Apple M1" — strip the renderer prefix.
+    s = s.replace(/^angle\s+(metal\s+renderer\s*:)?/i, "").trim();
+    // Drop parenthesised ids such as (0x0000282C) or (TM).
+    s = s.replace(/\([^)]*\)/g, " ").replace(/\s+/g, " ").trim();
+    // Keep tokens up to the first API/driver token.
+    const tokens = s.split(" ").filter(Boolean);
+    const kept = [];
+    for (const token of tokens) {
+        if (GPU_MODEL_STOP_TOKENS.test(token)) break;
+        kept.push(token);
+    }
+    const model = kept.join(" ").trim();
+    return model || "no-webgl";
+}
+
+// No screen signal: see the header note. There is deliberately no
+// primaryScreenValue, no left/top gate, no isExtended check and no
+// availLeft/availTop read anywhere in this file — screen attributes
+// must not participate in the DeviceID at all. The screen field in
+// the hashed input is the fixed string "not-used".
+
+// Fixed probe set for the font signal: measure each font against the
+// generic fallbacks and record present/absent as one bit per font.
+const FONT_PROBE_SET = [
+    "Arial", "Verdana", "Times New Roman", "Courier New", "Georgia",
+    "Comic Sans MS", "Trebuchet MS", "Impact", "Consolas", "Segoe UI",
+    "Calibri", "Cambria", "Microsoft YaHei", "SimSun", "SimHei",
+    "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Menlo",
+    "Monaco", "Helvetica", "Tahoma", "Palatino", "Garamond",
+    "Lucida Console", "STHeiti", "STSong", "STKaiti", "FangSong",
+    "KaiTi", "Microsoft JhengHei", "Yu Gothic", "Meiryo",
+    "Malgun Gothic", "Liberation Sans", "DejaVu Sans", "Ubuntu",
+    "Cantarell"
+];
+
+function probeFontSet(doc) {
+    const testString = "mmmmmmmmmmlliWWQ@#";
+    const baseFonts = ["monospace", "sans-serif", "serif"];
+    const span = doc.createElement("span");
+    span.style.cssText = "position:absolute;left:-9999px;top:-9999px;font-size:72px;";
+    span.textContent = testString;
+    doc.body.appendChild(span);
+    const baseWidths = {};
+    for (const base of baseFonts) {
+        span.style.fontFamily = base;
+        baseWidths[base] = span.offsetWidth;
+    }
+    let bits = "";
+    for (const font of FONT_PROBE_SET) {
+        let present = false;
+        for (const base of baseFonts) {
+            span.style.fontFamily = "'" + font + "'," + base;
+            if (span.offsetWidth !== baseWidths[base]) {
+                present = true;
+                break;
+            }
+        }
+        bits += present ? "1" : "0";
+    }
+    span.remove();
+    return bits;
+}
+
+// Pure-JS SHA-256 (FIPS 180-4), ported from the iOS v9 script, which
+// has no native SHA-256 either. Input: array of byte values 0..255.
+// Returns lowercase hex. Verified against Node crypto in
+// test_device_id.js. This is the fallback when crypto.subtle is
+// unavailable (non-secure context); it keeps the SHA-256 contract
+// in every context — there is no weaker hash anywhere in this file.
+function sha256HexBytes(bytes) {
+  const K = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+  ];
+  function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
+  function hex32(x) { return ("00000000" + (x >>> 0).toString(16)).slice(-8); }
+  let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+  let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+  const len = bytes.length;
+  const bitLenLow = (len << 3) >>> 0;
+  const bitLenHigh = Math.floor((len * 8) / 4294967296);
+  const paddedLen = Math.ceil((len + 1 + 8) / 64) * 64;
+  const m = new Array(paddedLen).fill(0);
+  for (let i = 0; i < len; i++) m[i] = bytes[i] & 0xff;
+  m[len] = 0x80;
+  m[paddedLen - 8] = (bitLenHigh >>> 24) & 0xff;
+  m[paddedLen - 7] = (bitLenHigh >>> 16) & 0xff;
+  m[paddedLen - 6] = (bitLenHigh >>> 8) & 0xff;
+  m[paddedLen - 5] = bitLenHigh & 0xff;
+  m[paddedLen - 4] = (bitLenLow >>> 24) & 0xff;
+  m[paddedLen - 3] = (bitLenLow >>> 16) & 0xff;
+  m[paddedLen - 2] = (bitLenLow >>> 8) & 0xff;
+  m[paddedLen - 1] = bitLenLow & 0xff;
+  const w = new Array(64);
+  for (let off = 0; off < paddedLen; off += 64) {
+    for (let i = 0; i < 16; i++) {
+      w[i] = ((m[off + i * 4] << 24) | (m[off + i * 4 + 1] << 16) | (m[off + i * 4 + 2] << 8) | m[off + i * 4 + 3]) | 0;
+    }
+    for (let i = 16; i < 64; i++) {
+      const s0 = (rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3)) | 0;
+      const s1 = (rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10)) | 0;
+      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+    }
+    let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+    for (let i = 0; i < 64; i++) {
+      const S1 = (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) | 0;
+      const ch = ((e & f) ^ (~e & g)) | 0;
+      const temp1 = (h + S1 + ch + K[i] + w[i]) | 0;
+      const S0 = (rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) | 0;
+      const maj = ((a & b) ^ (a & c) ^ (b & c)) | 0;
+      const temp2 = (S0 + maj) | 0;
+      h = g; g = f; f = e; e = (d + temp1) | 0;
+      d = c; c = b; b = a; a = (temp1 + temp2) | 0;
+    }
+    h0 = (h0 + a) | 0; h1 = (h1 + b) | 0; h2 = (h2 + c) | 0; h3 = (h3 + d) | 0;
+    h4 = (h4 + e) | 0; h5 = (h5 + f) | 0; h6 = (h6 + g) | 0; h7 = (h7 + h) | 0;
+  }
+  return hex32(h0) + hex32(h1) + hex32(h2) + hex32(h3) + hex32(h4) + hex32(h5) + hex32(h6) + hex32(h7);
+}
+
+// One UTF-8 encoding, shared by both SHA-256 paths: the input string
+// is encoded exactly once with TextEncoder, and the SAME bytes go to
+// crypto.subtle and to the pure-JS fallback, so the two paths cannot
+// diverge on encoding (notably on non-ASCII input, where a
+// charCodeAt-based encoding would differ from UTF-8). No Unicode NFC
+// normalization is applied: different strings stay different inputs.
+async function sha256HexBytesAsync(bytes) {
+    try {
+        if (typeof crypto !== "undefined" && crypto.subtle && typeof crypto.subtle.digest === "function") {
+            const buf = await crypto.subtle.digest("SHA-256", bytes);
+            return Array.from(new Uint8Array(buf)).map(b => ("0" + b.toString(16)).slice(-2)).join("");
+        }
+    } catch (_) {}
+    // No secure context (crypto.subtle absent): same SHA-256, pure JS.
+    return sha256HexBytes(Array.from(bytes));
+}
+async function sha256HexText(text) {
+    return sha256HexBytesAsync(new TextEncoder().encode(text));
+}
+
+// The six signals plus the fixed screen field, in fixed order, joined
+// and hashed. `signals` is a plain object so tests can pass stubs;
+// see collectDeviceSignals.
+async function computeDeviceId(signals) {
+    const fields = [
+        signals.gpuModel || "no-webgl",
+        signals.cores != null ? String(signals.cores) : "unknown",
+        signals.memory != null ? String(signals.memory) : "unknown",
+        // Fixed field: screen attributes never participate (see the
+        // header note). signals.screen, if present, is ignored on
+        // purpose — no caller can vary the hash by screen.
+        "not-used",
+        signals.touchPoints != null ? String(signals.touchPoints) : "0",
+        signals.fontBits || "",
+        (signals.platform || "") + "/" + (signals.timezone || "")
+    ];
+    return sha256HexText(fields.join("|"));
+}
+
+// Gather the six signals from browser globals. `env` is injectable
+// ({navigator, document, Intl}) so the function is testable without
+// a browser. The screen is deliberately NOT read here at all — no
+// window.screen, no devicePixelRatio, no left/top, no isExtended:
+// page zoom, window drags and monitor changes must not change the
+// hash (see the header note).
+function collectDeviceSignals(env) {
+    const nav = (env && env.navigator) || {};
+    const doc = (env && env.document) || null;
+    let gpuModel = "no-webgl";
+    try {
+        if (doc) {
+            const canvas = doc.createElement("canvas");
+            const gl = canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
+            if (gl) {
+                const ext = gl.getExtension("WEBGL_debug_renderer_info");
+                const raw = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+                gpuModel = parseGpuModel(raw);
+            }
+        }
+    } catch (_) {}
+    let fontBits = "";
+    try {
+        if (doc && doc.body) fontBits = probeFontSet(doc);
+    } catch (_) {}
+    let timezone = "";
+    try {
+        const IntlRef = (env && env.Intl) || null;
+        if (IntlRef && IntlRef.DateTimeFormat) {
+            timezone = IntlRef.DateTimeFormat().resolvedOptions().timeZone || "";
+        }
+    } catch (_) {}
+    return {
+        gpuModel: gpuModel,
+        cores: nav.hardwareConcurrency,
+        memory: nav.deviceMemory,
+        screen: "not-used",
+        touchPoints: nav.maxTouchPoints,
+        fontBits: fontBits,
+        platform: nav.platform,
+        timezone: timezone
+    };
+}
+
+function getDeviceName() {
+    try {
+        return localStorage.getItem(XFILE_DEVICE_NAME_KEY) || XFILE_DEFAULT_DEVICE_NAME;
+    } catch (_) {
+        return XFILE_DEFAULT_DEVICE_NAME;
+    }
+}
+
+function setDeviceName(name) {
+    const finalName = String(name || "").trim() || XFILE_DEFAULT_DEVICE_NAME;
+    try {
+        localStorage.setItem(XFILE_DEVICE_NAME_KEY, finalName);
+    } catch (_) {}
+    return finalName;
+}
+
+// Whether the user has set a device name locally (renamed before the
+// first upload, or synced from the server registry). Returns the stored
+// name, or null when none was ever set. The default "未命名设备" is
+// NOT a custom name: it is only the fallback when nothing is stored,
+// so it must never be sent as device_name — that would bind every
+// unnamed device to that literal name. The caller (Task creation)
+// sends the returned value as device_name only when non-null.
+function getCustomDeviceName() {
+    try {
+        return localStorage.getItem(XFILE_DEVICE_NAME_KEY);
+    } catch (_) {
+        return null;
+    }
+}
+
+// Resolve this browser's DeviceID. Computed FRESH from the six
+// cross-browser signals (plus the fixed screen field) on every call
+// and never stored anywhere on the client — no localStorage key, no
+// in-memory cache. The same machine yields the same hash because the
+// signals are the same; the server registry (hash -> name) is the
+// permanent binding.
+async function resolveDevice() {
+    const signals = collectDeviceSignals({
+        navigator: (typeof navigator !== "undefined") ? navigator : {},
+        document: (typeof document !== "undefined") ? document : null,
+        Intl: (typeof Intl !== "undefined") ? Intl : null
+    });
+    const id = await computeDeviceId(signals);
+    return {id: id, name: getDeviceName()};
+}
+
+// Fetch the display name bound to a DeviceID from the server registry.
+// Returns the name string, or null when unnamed / unknown / unreachable.
+async function fetchDeviceName(id, fetchImpl) {
+    const doFetch = fetchImpl || fetch;
+    try {
+        const response = await doFetch("/api/devices/" + encodeURIComponent(id), {
+            headers: {"Cache-Control": "no-cache"}
+        });
+        if (!response.ok) return null;
+        const body = await response.json();
+        const name = body && body.device && body.device.name;
+        return typeof name === "string" && name ? name : null;
+    } catch (_) {
+        return null;
+    }
+}
+// __DEVICE_SLICE_END__
+
+
+
+
+function escapeHtml(value) {
+    return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+}
+
+function formatBytes(bytes) {
+    if (!Number.isFinite(bytes)) {
+        return "0 B";
+    }
+
+    if (bytes < 1024) {
+        return `${bytes} B`;
+    }
+
+    if (bytes < 1024 * 1024) {
+        return `${(bytes / 1024).toFixed(1)} KB`;
+    }
+
+    if (bytes < 1024 * 1024 * 1024) {
+        return `${(bytes / 1024 / 1024).toFixed(2)} MB`;
+    }
+
+    return `${(bytes / 1024 / 1024 / 1024).toFixed(2)} GB`;
+}
+
+function formatDate(ts) {
+    if (!ts) {
+        return "-";
+    }
+
+    return new Intl.DateTimeFormat("zh-CN", {
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit"
+    }).format(new Date(ts * 1000));
+}
+
+function formatFullDate(ts) {
+    if (!ts) {
+        return "-";
+    }
+
+    return new Intl.DateTimeFormat("zh-CN", {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit"
+    }).format(new Date(ts * 1000));
+}
+
+function formatExpiryMessage(ts) {
+    if (!ts) {
+        return "72 小时后自动删除";
+    }
+
+    const d = new Date(ts * 1000);
+
+    return `${d.getMonth() + 1}月${d.getDate()}日 `
+        + `${String(d.getHours()).padStart(2, "0")}:`
+        + `${String(d.getMinutes()).padStart(2, "0")} 后自动删除`;
+}
+
+function showToast(message, duration = 3200) {
+    const toast = document.createElement("div");
+    toast.className = "toast";
+    toast.textContent = message;
+
+    els.toastContainer.appendChild(toast);
+
+    window.setTimeout(() => {
+        toast.remove();
+    }, duration);
+}
+
+function closeModal() {
+    els.modalBackdrop.classList.remove("visible");
+    els.modalActions.innerHTML = "";
+}
+
+function openMessage({
+    title = "提示",
+    message = "",
+    type = "normal",
+    confirmText = "知道了"
+}) {
+    els.modal.className = `modal ${type}`;
+    els.modalTitle.textContent = title;
+    els.modalBody.textContent = message;
+
+    els.modalActions.innerHTML = "";
+
+    const button = document.createElement("button");
+    button.className = "btn btn-primary";
+    button.textContent = confirmText;
+    button.addEventListener("click", closeModal);
+
+    els.modalActions.appendChild(button);
+    els.modalBackdrop.classList.add("visible");
+}
+
+function askConfirm({
+    title,
+    message,
+    danger = false,
+    confirmText = "确定"
+}) {
+    return new Promise((resolve) => {
+        els.modal.className = `modal ${danger ? "danger" : "warning"}`;
+        els.modalTitle.textContent = title;
+        els.modalBody.textContent = message;
+        els.modalActions.innerHTML = "";
+
+        const cancel = document.createElement("button");
+        cancel.className = "btn";
+        cancel.textContent = "取消";
+
+        const confirm = document.createElement("button");
+        confirm.className = danger
+            ? "btn btn-danger"
+            : "btn btn-primary";
+        confirm.textContent = confirmText;
+
+        cancel.addEventListener("click", () => {
+            closeModal();
+            resolve(false);
+        });
+
+        confirm.addEventListener("click", () => {
+            closeModal();
+            resolve(true);
+        });
+
+        els.modalActions.append(cancel, confirm);
+        els.modalBackdrop.classList.add("visible");
+    });
+}
+
+async function apiRequest(url, options = {}) {
+    const response = await fetch(url, {
+        cache: "no-store",
+        ...options
+    });
+
+    let body = null;
+
+    try {
+        body = await response.json();
+    } catch (_) {
+        body = null;
+    }
+
+    if (!response.ok) {
+        const message = body?.error || `请求失败（HTTP ${response.status}）`;
+        const err = new Error(message);
+        err.status = response.status; err.body = body;
+        throw err;
+    }
+
+    return body;
+}
+
+function updateDeviceLabel(name) {
+    els.deviceNameLabel.textContent = name || XFILE_DEFAULT_DEVICE_NAME;
+}
+
+async function initDevice() {
+    const device = await resolveDevice();
+    updateDeviceLabel(device.name);
+    // Sync the display name from the server registry: it may have been
+    // renamed in another browser. The DeviceID hash is recomputed fresh
+    // on every upload, so the registry is the only binding.
+    const serverName = await fetchDeviceName(device.id);
+    if (serverName) {
+        setDeviceName(serverName);
+        updateDeviceLabel(serverName);
+    }
+}
+
+async function renameDevice(name, deviceId) {
+    // deviceId is passed by the caller when known (the completed
+    // Task's device_id in the rename-popup flow) so the hash is NOT
+    // recomputed here: a drift between Task creation and rename (zoom,
+    // monitor move, font install) would 404 and silently lose the
+    // name. Only the manual label-rename path (no Task) recomputes it.
+    const id = deviceId || (await resolveDevice()).id;
+    const finalName = setDeviceName(name);
+    updateDeviceLabel(finalName);
+    try {
+        const body = await apiRequest("/api/devices/rename", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({device_id: id, name: finalName})
+        });
+        // The server disambiguates on collision; show the name it kept.
+        if (body && body.device && body.device.name) {
+            setDeviceName(body.device.name);
+            updateDeviceLabel(body.device.name);
+        }
+        showToast("本机名称已改为“" + getDeviceName() + "”");
+    } catch (error) {
+        if (error.status === 409 && error.body?.merge_candidate) {
+            // Same name owned by another device_id (e.g. Shortcut):
+            // ask once, then merge into that shared folder.
+            if (confirm("已有设备使用名称“" + finalName + "”。合并到同一文件夹吗？本机已有文件会一并移过去。")) {
+                try {
+                    const merged = await apiRequest("/api/devices/rename", {
+                        method: "POST",
+                        headers: {"Content-Type": "application/json"},
+                        body: JSON.stringify({device_id: id, name: finalName, confirm_merge: true})
+                    });
+                    if (merged?.device?.name) { setDeviceName(merged.device.name); updateDeviceLabel(merged.device.name); }
+                    showToast("已合并到“" + getDeviceName() + "”文件夹");
+                } catch (_) { showToast("合并失败，请重试"); }
+            } else {
+                showToast("未合并，名称保持不变");
+            }
+            await loadFolder(state.currentFolderId);
+            return;
+        }
+        // Unknown device (renamed before the first upload): the name is
+        // already saved locally and is bound at the next Task creation,
+        // so this is not an error for the user.
+        showToast("本机名称已保存，下次上传时生效");
+    }
+    await loadFolder(state.currentFolderId);
+}
+
+// Ask for a device name. Called after the first completed upload of
+// an unnamed (hash) device, and when the user clicks the device-name
+// label to rename at any time. Returns the entered name, or null when
+// the user picks "暂不改名". The first-upload popup is shown exactly
+// once per device (the server tracks first_completed), so a dismiss
+// never asks again.
+function askRenameDevice({title, message} = {}) {
+    return new Promise((resolve) => {
+        els.modal.className = "modal normal";
+        els.modalTitle.textContent = title || "给这台设备起个名字";
+        els.modalBody.textContent = message || "这台设备还没有名字。起个名字（例如：家里、单位），以后上传的文件会进入以该名字命名的文件夹。";
+        els.modalActions.innerHTML = "";
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.maxLength = 100;
+        input.placeholder = "例如：家里";
+        input.className = "modal-input";
+        input.autocomplete = "off";
+        els.modalBody.appendChild(input);
+
+        const later = document.createElement("button");
+        later.className = "btn";
+        later.textContent = "暂不改名";
+
+        const save = document.createElement("button");
+        save.className = "btn btn-primary";
+        save.textContent = "保存";
+
+        later.addEventListener("click", () => {
+            closeModal();
+            resolve(null);
+        });
+
+        save.addEventListener("click", () => {
+            const value = input.value.trim();
+            if (!value) {
+                input.focus();
+                return;
+            }
+            closeModal();
+            resolve(value);
+        });
+
+        input.addEventListener("keydown", (event) => {
+            if (event.key === "Enter") save.click();
+        });
+
+        els.modalActions.append(later, save);
+        els.modalBackdrop.classList.add("visible");
+        window.setTimeout(() => input.focus(), 50);
+    });
+}
+
+function renderStorage(storage) {
+    const used = storage.used_bytes || 0;
+    const capacity = storage.capacity_bytes || 1;
+    const percent = Math.min(100, Math.max(0, used / capacity * 100));
+
+    els.storageBar.style.width = `${percent}%`;
+    els.storageText.textContent =
+        `${formatBytes(used)} / ${formatBytes(capacity)}`;
+}
+
+function renderBreadcrumbs(items) {
+    els.breadcrumbs.innerHTML = "";
+
+    items.forEach((item, index) => {
+        if (index === 0 && item.id === "root") {
+            const label = document.createElement("span");
+            label.className = "breadcrumb-label";
+            label.textContent = "当前路径：";
+
+            const button = document.createElement("button");
+            button.className = "breadcrumb home-breadcrumb";
+            button.textContent = "🏠";
+
+            button.addEventListener("click", () => {
+                loadFolder(item.id);
+            });
+
+            els.breadcrumbs.append(label, button);
+            return;
+        }
+
+        const sep = document.createElement("span");
+        sep.className = "separator";
+        sep.textContent = "/";
+
+        const button = document.createElement("button");
+        button.className = "breadcrumb";
+        button.textContent = item.name;
+
+        button.addEventListener("click", () => {
+            loadFolder(item.id);
+        });
+
+        els.breadcrumbs.append(sep, button);
+    });
+}
+
+function createActionButton(text, className = "btn btn-small") {
+    const button = document.createElement("button");
+    button.className = className;
+    button.textContent = text;
+    return button;
+}
+
+function renderFolder(folder) {
+    const row = document.createElement("div");
+    row.className = "list-row folder-row";
+
+    const select = document.createElement("div");
+    select.className = "checkbox-wrap";
+    select.innerHTML = '<span style="font-size:17px;">📁</span>';
+
+    const main = document.createElement("div");
+    main.className = "item-main";
+
+    const title = document.createElement("div");
+    title.className = "item-title-line";
+
+    const name = document.createElement("div");
+    name.className = "item-name folder-name";
+    name.textContent = folder.name;
+
+    title.appendChild(name);
+    main.appendChild(title);
+
+    const meta = document.createElement("div");
+    meta.className = "item-meta";
+    meta.textContent = `创建于 ${formatFullDate(folder.created_at)}`;
+    main.appendChild(meta);
+
+    const time = document.createElement("div");
+    time.className = "item-time";
+    time.textContent = formatDate(folder.created_at);
+
+    const actions = document.createElement("div");
+    actions.className = "item-actions";
+
+    const openButton = createActionButton("打开");
+    const deleteButton = createActionButton(
+        "删除",
+        "btn btn-small btn-danger"
+    );
+
+    openButton.addEventListener("click", (event) => {
+        event.stopPropagation();
+        loadFolder(folder.id);
+    });
+
+    deleteButton.addEventListener("click", async (event) => {
+        event.stopPropagation();
+        await deleteFolder(folder);
+    });
+
+    actions.append(openButton, deleteButton);
+
+    row.append(select, main, time, actions);
+
+    row.addEventListener("click", () => {
+        loadFolder(folder.id);
+    });
+
+    return row;
+}
+
+function renderFile(file) {
+    const row = document.createElement("div");
+    row.className = "list-row";
+
+    const selectWrap = document.createElement("div");
+    selectWrap.className = "checkbox-wrap";
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = state.selectedVersionIds.has(file.version_id);
+    checkbox.setAttribute("aria-label", `选择 ${file.name} V${file.version}`);
+
+    checkbox.addEventListener("change", () => {
+        if (checkbox.checked) {
+            state.selectedVersionIds.add(file.version_id);
+        } else {
+            state.selectedVersionIds.delete(file.version_id);
+        }
+
+        updateSelectionButtons();
+    });
+
+    selectWrap.appendChild(checkbox);
+
+    const main = document.createElement("div");
+    main.className = "item-main";
+
+    const title = document.createElement("div");
+    title.className = "item-title-line";
+
+    const icon = document.createElement("span");
+    icon.className = "item-icon";
+    icon.textContent = "📄";
+
+    const name = document.createElement("span");
+    name.className = "item-name";
+    name.textContent = file.name;
+
+    const versionBadge = document.createElement("span");
+    versionBadge.className = "badge badge-version";
+    versionBadge.textContent = `V${file.version}`;
+
+    title.append(icon, name, versionBadge);
+
+    if (file.is_latest) {
+        const latestBadge = document.createElement("span");
+        latestBadge.className = "badge badge-latest";
+        latestBadge.textContent = "最新";
+        title.appendChild(latestBadge);
+    }
+
+    if (file.upload_count > 1) {
+        const duplicateBadge = document.createElement("span");
+        duplicateBadge.className = "badge badge-duplicate";
+        duplicateBadge.textContent =
+            `已上传 ${file.upload_count} 次`;
+        title.appendChild(duplicateBadge);
+    }
+
+    main.appendChild(title);
+
+    const meta = document.createElement("div");
+    meta.className = "item-meta";
+
+    const size = document.createElement("span");
+    size.textContent = formatBytes(file.size);
+
+    const uploaded = document.createElement("span");
+    uploaded.textContent =
+        `最近上传：${formatDate(file.uploaded_at)}`;
+
+    const expires = document.createElement("span");
+    expires.textContent =
+        `删除时间：${formatFullDate(file.expires_at)}`;
+
+    meta.append(size, uploaded, expires);
+    main.appendChild(meta);
+
+    const time = document.createElement("div");
+    time.className = "item-time";
+    time.textContent = formatDate(file.expires_at);
+
+    const actions = document.createElement("div");
+    actions.className = "item-actions";
+
+    const downloadButton = createActionButton("下载");
+
+    downloadButton.addEventListener("click", () => {
+        downloadVersion(file);
+    });
+
+    actions.appendChild(downloadButton);
+
+    row.append(selectWrap, main, time, actions);
+
+    return row;
+}
+
+function renderList(data) {
+    els.listBody.innerHTML = "";
+
+    data.folders.forEach(folder => {
+        els.listBody.appendChild(renderFolder(folder));
+    });
+
+    data.files.forEach(file => {
+        if (!state.selectedVersionIds.has(file.version_id)) {
+            return;
+        }
+    });
+
+    data.files.forEach(file => {
+        els.listBody.appendChild(renderFile(file));
+    });
+
+    if (data.folders.length === 0 && data.files.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.innerHTML = `
+            <div class="empty-icon">📂</div>
+            <div>这里还没有文件或文件夹</div>
+            <div style="margin-top:5px;font-size:12px;">
+                可以先创建一个文件夹，或者直接上传文件
+            </div>
+        `;
+        els.listBody.appendChild(empty);
+    }
+
+    els.currentFolderName.textContent =
+        data.folder.id === "root" ? "🏠" : data.folder.name;
+
+    const folderCount = data.folders.length;
+    const fileCount = data.files.length;
+
+    els.itemCount.textContent =
+        `${folderCount} 个文件夹 · ${fileCount} 个版本`;
+
+    renderBreadcrumbs(data.breadcrumbs);
+    renderStorage(data.storage);
+
+    updateSelectionButtons();
+}
+
+async function loadFolder(folderId = state.currentFolderId) {
+    try {
+        const data = await apiRequest(
+            `/api/state?folder_id=${encodeURIComponent(folderId)}`
+        );
+
+        state.currentFolderId = data.folder.id;
+        state.currentData = data;
+
+        state.selectedVersionIds.clear();
+
+        renderList(data);
+    } catch (error) {
+        openMessage({
+            title: "读取目录失败",
+            message: error.message,
+            type: "danger"
+        });
+    }
+}
+
+function updateSelectionButtons() {
+    const count = state.selectedVersionIds.size;
+
+    els.downloadSelectedBtn.disabled = count === 0;
+    els.deleteSelectedBtn.disabled = count === 0;
+
+    const fileCount = state.currentData?.files?.length || 0;
+
+    if (fileCount === 0) {
+        els.selectAllBtn.disabled = true;
+        els.selectAllBtn.textContent = "☑ 全选";
+        return;
+    }
+
+    els.selectAllBtn.disabled = false;
+
+    const allSelected = state.currentData.files.every(
+        file => state.selectedVersionIds.has(file.version_id)
+    );
+
+    els.selectAllBtn.textContent =
+        allSelected ? "☐ 取消全选" : "☑ 全选";
+}
+
+function downloadVersion(file) {
+    const link = document.createElement("a");
+    link.href = file.download_url;
+    link.download = file.name;
+    link.style.display = "none";
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+}
+
+function downloadSelected() {
+    const selected = (state.currentData?.files || [])
+        .filter(file => state.selectedVersionIds.has(file.version_id));
+
+    if (!selected.length) {
+        return;
+    }
+
+    selected.forEach((file, index) => {
+        window.setTimeout(() => {
+            downloadVersion(file);
+        }, index * 300);
+    });
+
+    showToast(`已开始下载 ${selected.length} 个文件`);
+}
+
+async function deleteSelected() {
+    const selected = (state.currentData?.files || [])
+        .filter(file => state.selectedVersionIds.has(file.version_id));
+
+    if (!selected.length) {
+        return;
+    }
+
+    const message =
+        `确定删除选中的 ${selected.length} 个文件版本吗？\n\n`
+        + `删除后无法恢复，请确认已经处理完这些周转文件。`;
+
+    const confirmed = await askConfirm({
+        title: "确认删除",
+        message,
+        danger: true,
+        confirmText: "删除"
+    });
+
+    if (!confirmed) {
+        return;
+    }
+
+    try {
+        await apiRequest("/api/items", {
+            method: "DELETE",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                version_ids: selected.map(file => file.version_id)
+            })
+        });
+
+        state.selectedVersionIds.clear();
+
+        await loadFolder(state.currentFolderId);
+        showToast(`已删除 ${selected.length} 个文件版本`);
+    } catch (error) {
+        openMessage({
+            title: "删除失败",
+            message: error.message,
+            type: "danger"
+        });
+    }
+}
+
+async function createFolder() {
+    const name = window.prompt(
+        "请输入新文件夹名称：",
+        ""
+    );
+
+    if (name === null) {
+        return;
+    }
+
+    const trimmed = name.trim();
+
+    if (!trimmed) {
+        showToast("文件夹名称不能为空");
+        return;
+    }
+
+    try {
+        await apiRequest("/api/folders", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                parent_id: state.currentFolderId,
+                name: trimmed
+            })
+        });
+
+        await loadFolder(state.currentFolderId);
+        showToast(`文件夹“${trimmed}”创建成功`);
+    } catch (error) {
+        openMessage({
+            title: "创建文件夹失败",
+            message: error.message,
+            type: "danger"
+        });
+    }
+}
+
+async function deleteFolder(folder) {
+    let childState;
+
+    try {
+        childState = await apiRequest(
+            `/api/state?folder_id=${encodeURIComponent(folder.id)}`
+        );
+    } catch (error) {
+        openMessage({
+            title: "无法读取文件夹",
+            message: error.message,
+            type: "danger"
+        });
+        return;
+    }
+
+    const nonEmpty =
+        childState.files.length > 0 ||
+        childState.folders.length > 0;
+
+    let message;
+
+    if (nonEmpty) {
+        message =
+            `“${folder.name}”里还有文件或子文件夹。\n\n`
+            + `删除后，里面的文件、文件版本和子文件夹都会一起删除。\n`
+            + `不再被其他目录使用的文件内容也会被清理。\n\n`
+            + `确定继续吗？`;
+    } else {
+        message =
+            `确定要删除文件夹“${folder.name}”吗？`;
+    }
+
+    const confirmed = await askConfirm({
+        title: nonEmpty ? "文件夹非空" : "确认删除",
+        message,
+        danger: true,
+        confirmText: "继续删除"
+    });
+
+    if (!confirmed) {
+        return;
+    }
+
+    try {
+        const result = await apiRequest(
+            `/api/folders/${encodeURIComponent(folder.id)}`,
+            {
+                method: "DELETE"
+            }
+        );
+
+        await loadFolder(state.currentFolderId);
+
+        let messageText =
+            `文件夹“${folder.name}”已删除。`;
+
+        if (result.removed_files > 0) {
+            messageText +=
+                `\n共清理 ${result.removed_files} 个文件记录。`;
+        }
+
+        showToast(messageText, 4200);
+    } catch (error) {
+        openMessage({
+            title: "删除文件夹失败",
+            message: error.message,
+            type: "danger"
+        });
+    }
+}
+
+function setUploadProgress(title, status, percent) {
+    els.progressPanel.classList.add("visible");
+    els.progressTitle.textContent = title;
+    els.progressStatus.textContent = status;
+    els.progressBar.style.width =
+        `${Math.max(0, Math.min(100, percent))}%`;
+}
+
+function hideUploadProgress() {
+    els.progressPanel.classList.remove("visible");
+    els.progressBar.style.width = "0";
+}
+
+const XFILE_PENDING_TASK_KEY = "xfile.pendingTask.v2";
+const TASK_METADATA_MAX_BYTES = 4 * 1024 * 1024;
+
+async function sha256Hex(blob) {
+    const digest = await crypto.subtle.digest("SHA-256", await blob.arrayBuffer());
+    return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function readPendingTask() {
+    try {
+        const raw = localStorage.getItem(XFILE_PENDING_TASK_KEY);
+        return raw ? JSON.parse(raw) : null;
+    } catch (_) {
+        return null;
+    }
+}
+
+function writePendingTask(value) {
+    try {
+        if (value) localStorage.setItem(XFILE_PENDING_TASK_KEY, JSON.stringify(value));
+        else localStorage.removeItem(XFILE_PENDING_TASK_KEY);
+    } catch (error) {
+        console.warn("xFile resume metadata could not be saved in this browser", error);
+    }
+}
+
+function sameSelectedFiles(pending, files) {
+    if (!pending || !Array.isArray(pending.files)) return false;
+    if (pending.files.length !== files.length) return false;
+    return pending.files.every((item, index) =>
+        item.name === files[index].name && item.size === files[index].size &&
+        item.last_modified === files[index].lastModified && item.type === files[index].type
+    );
+}
+
+async function uploadFiles(files) {
+    if (!files.length || state.uploading) return;
+
+    const MAX_TASK_BYTES = 2 * 1024 * 1024 * 1024;
+    const FIXED_CHUNK_BYTES = 50 * 1024 * 1024;
+    const selectedFiles = Array.from(files);
+    const skippedFiles = [];
+    let totalBytes = selectedFiles.reduce((sum, file) => sum + file.size, 0);
+
+    // Preserve picker order. Remove files from the end until the retained
+    // prefix fits the Task capacity; never truncate an individual file.
+    while (totalBytes > MAX_TASK_BYTES && selectedFiles.length) {
+        const removed = selectedFiles.pop();
+        skippedFiles.unshift(removed);
+        totalBytes -= removed.size;
+    }
+    if (skippedFiles.length) {
+        showToast("超过 2 GiB，以下末尾文件未发送：" +
+            skippedFiles.map(file => file.name).join("、"), 9000);
+    }
+    if (!selectedFiles.length) {
+        openMessage({
+            title: "没有可发送的文件",
+            message: "所选文件总量超过 2 GiB，按选择顺序移除超出部分后，没有文件可以发送。",
+            type: "warning"
+        });
+        els.fileInput.value = "";
+        return;
+    }
+
+    state.uploading = true;
+    els.uploadBtn.disabled = true;
+    els.newFolderBtn.disabled = true;
+    let taskId = null;
+
+    try {
+        let task;
+        let resumed = false;
+        const pending = readPendingTask();
+        if (pending && sameSelectedFiles(pending, selectedFiles)) {
+            setUploadProgress("正在检查未完成任务…", "尝试恢复任务 " + pending.task_id, 0);
+            const statusResponse = await fetch("/api/tasks/" + pending.task_id, {
+                headers: {"Cache-Control": "no-cache"}
+            });
+            if (statusResponse.ok) {
+                const statusBody = await statusResponse.json();
+                if (statusBody.task && statusBody.task.status === "COMPLETED") {
+                    writePendingTask(null);
+                    await loadFolder(statusBody.task.folder_id);
+                    openMessage({
+                        title: "文件传输已完成",
+                        message: "检测到上次任务已经在服务器完成，文件列表已刷新。",
+                        type: "success"
+                    });
+                    return;
+                }
+                if (["UPLOADING", "ASSEMBLING"].includes(statusBody.task && statusBody.task.status)) {
+                    task = statusBody.task;
+                    resumed = true;
+                }
+            }
+        }
+
+        if (!task) {
+            setUploadProgress(
+                "正在创建传输任务…",
+                selectedFiles.length + " 个文件 · " + formatBytes(totalBytes),
+                0
+            );
+            // Web uploads always go to root/<today>/<device>: the
+            // server resolves device_id (the fingerprint hash) to the
+            // device subdir under today's Shanghai date dir, creating
+            // both lazily. No folder_id is sent and root is never a
+            // target. The DeviceID is computed fresh on every upload
+            // and never stored on the client (see resolveDevice).
+            const device = await resolveDevice();
+            const taskRequest = {
+                device_id: device.id,
+                device_kind: "web",
+                files: selectedFiles.map(file => ({name: file.name, size: file.size}))
+            };
+            // Renamed before the first upload: bind the name at Task
+            // creation so the rename popup never asks again. Only a
+            // name the user actually set is sent — never the default
+            // "未命名设备" (getCustomDeviceName returns null then).
+            const customName = getCustomDeviceName();
+            if (customName) taskRequest.device_name = customName;
+            const taskRequestBody = JSON.stringify(taskRequest);
+            if (new TextEncoder().encode(taskRequestBody).byteLength > TASK_METADATA_MAX_BYTES) {
+                throw new Error("文件清单元数据超过 4 MiB。文件数量没有固定上限，请减少文件名/清单体积后重试。");
+            }
+            const createResponse = await fetch("/api/tasks", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Cache-Control": "no-cache"
+                },
+                body: taskRequestBody
+            });
+            const body = await createResponse.json();
+            if (!createResponse.ok) {
+                throw new Error(body.error || ("创建任务失败（HTTP " + createResponse.status + "）"));
+            }
+            task = body.task;
+            writePendingTask({
+                task_id: task.id,
+                folder_id: task.folder_id,
+                files: selectedFiles.map(file => ({
+                    name: file.name,
+                    size: file.size,
+                    last_modified: file.lastModified,
+                    type: file.type
+                }))
+            });
+        }
+        taskId = task.id;
+
+        if (!Array.isArray(task.files) || task.files.length !== selectedFiles.length ||
+            !Array.isArray(task.chunks) || task.chunk_size_bytes !== FIXED_CHUNK_BYTES) {
+            throw new Error("服务器任务清单或分片参数与当前版本不一致，不能安全上传/续传。");
+        }
+
+        const fileById = new Map();
+        let expectedOffset = 0;
+        task.files.forEach((meta, index) => {
+            const selected = selectedFiles[index];
+            if (!selected || (meta.source_name || meta.name) !== selected.name || meta.size !== selected.size ||
+                meta.offset !== expectedOffset) {
+                throw new Error("服务器文件清单或文件顺序与当前选择不匹配，请重新选择原文件。");
+            }
+            fileById.set(meta.id, {meta: meta, file: selected});
+            expectedOffset += selected.size;
+        });
+        if (expectedOffset !== totalBytes || task.total_bytes !== totalBytes) {
+            throw new Error("服务器任务总量与当前选择不一致，已停止上传。");
+        }
+
+        const received = new Set();
+        const nextFileOffsets = new Map(task.files.map(meta => [meta.id, 0]));
+        task.chunks.forEach((chunk, chunkIndex) => {
+            const expectedChunkSize = Math.min(
+                FIXED_CHUNK_BYTES,
+                Math.max(0, totalBytes - chunkIndex * FIXED_CHUNK_BYTES)
+            );
+            if (chunk.index !== chunkIndex || chunk.size !== expectedChunkSize) {
+                throw new Error("服务器返回的分片编号或长度不连续。");
+            }
+            if (chunk.received) received.add(chunk.index);
+            let nextChunkOffset = 0;
+            for (const segment of chunk.segments || []) {
+                const entry = fileById.get(segment.file_id);
+                if (!entry || !Number.isSafeInteger(segment.file_offset) ||
+                    !Number.isSafeInteger(segment.chunk_offset) ||
+                    !Number.isSafeInteger(segment.size) || segment.size < 1 ||
+                    segment.file_offset !== nextFileOffsets.get(segment.file_id) ||
+                    segment.chunk_offset !== nextChunkOffset ||
+                    segment.file_offset + segment.size > entry.file.size ||
+                    segment.chunk_offset + segment.size > chunk.size) {
+                    throw new Error("服务器返回了有缺口、重叠或越界的跨文件分片映射。");
+                }
+                nextFileOffsets.set(segment.file_id, segment.file_offset + segment.size);
+                nextChunkOffset += segment.size;
+            }
+            if (nextChunkOffset !== chunk.size) {
+                throw new Error("分片映射长度与分片大小不一致。");
+            }
+        });
+        for (const meta of task.files) {
+            if (nextFileOffsets.get(meta.id) !== meta.size) {
+                throw new Error("文件映射不完整，无法保证原始文件还原。");
+            }
+        }
+
+        let completedBytes = task.chunks
+            .filter(chunk => received.has(chunk.index))
+            .reduce((sum, chunk) => sum + chunk.size, 0);
+        let completedUnits = received.size;
+        const totalUnits = task.chunks.length;
+        const concurrency = 1; // one 90 MiB payload hash at a time; bound browser memory
+
+        if (resumed) {
+            setUploadProgress(
+                "已恢复未完成任务",
+                "服务器已收到 " + completedUnits + "/" + totalUnits + " 个分片",
+                totalBytes ? completedBytes / totalBytes * 100 : 100
+            );
+        }
+
+        async function uploadChunk(chunk) {
+            const parts = [];
+            for (const segment of chunk.segments) {
+                const entry = fileById.get(segment.file_id);
+                parts.push(entry.file.slice(
+                    segment.file_offset,
+                    segment.file_offset + segment.size
+                ));
+            }
+            const payload = new Blob(parts, {type: "application/octet-stream"});
+            if (payload.size !== chunk.size) {
+                throw new Error("分片 " + (chunk.index + 1) + " 本地组装长度不匹配");
+            }
+            const expectedDigest = await sha256Hex(payload);
+            if (received.has(chunk.index)) {
+                if (!chunk.sha256 || chunk.sha256 !== expectedDigest) {
+                    throw new Error("已接收分片 " + (chunk.index + 1) + " 与当前所选文件内容不一致，已停止续传以防新旧文件混合。");
+                }
+                return;
+            }
+
+            let lastError;
+            for (let attempt = 0; attempt < 3; attempt++) {
+                try {
+                    const response = await fetch(
+                        "/api/tasks/" + task.id + "/chunks/" + chunk.index,
+                        {
+                            method: "PUT",
+                            headers: {
+                                "Content-Type": "application/octet-stream",
+                                "X-Chunk-SHA256": expectedDigest,
+                                "Cache-Control": "no-cache"
+                            },
+                            body: payload
+                        }
+                    );
+                    // The server returns JSON errors, but an oversized body
+                    // is rejected by the HTTP layer with an HTML 413. Only
+                    // parse JSON when the response says it is JSON.
+                    let body = null;
+                    const contentType = response.headers.get("Content-Type") || "";
+                    if (contentType.includes("application/json")) {
+                        try {
+                            body = await response.json();
+                        } catch (_) {
+                            body = null;
+                        }
+                    }
+                    if (!response.ok) {
+                        // 409 (conflict) and 422 (digest mismatch) are final:
+                        // retrying the same bytes cannot succeed. Retry only
+                        // network failures and 429/5xx.
+                        const error = new Error(body?.error || ("分片上传失败（HTTP " + response.status + "）"));
+                        error.status = response.status;
+                        error.retryable = response.status === 429 || response.status >= 500;
+                        throw error;
+                    }
+                    if (!body || body.sha256 !== expectedDigest) {
+                        const digestError = new Error("服务端分片摘要与客户端不一致，已停止任务。");
+                        digestError.retryable = false;
+                        throw digestError;
+                    }
+                    received.add(chunk.index);
+                    completedBytes += chunk.size;
+                    completedUnits++;
+                    const names = Array.from(new Set(
+                        chunk.segments.map(segment => fileById.get(segment.file_id).file.name)
+                    ));
+                    setUploadProgress(
+                        "正在传输 " + completedUnits + "/" + totalUnits + " 个分片",
+                        names.join(" + ") + " · " + formatBytes(completedBytes) + " / " + formatBytes(totalBytes),
+                        totalBytes ? completedBytes / totalBytes * 100 : 100
+                    );
+                    return;
+                } catch (error) {
+                    if (error.retryable === false) {
+                        throw error;
+                    }
+                    lastError = error;
+                    if (attempt < 2) {
+                        await new Promise(resolve => setTimeout(resolve, 500 * (attempt + 1)));
+                    }
+                }
+            }
+            throw new Error("分片 " + (chunk.index + 1) + "：" +
+                (lastError ? lastError.message : "上传失败"));
+        }
+
+        const chunksToVerify = task.chunks;
+        let cursor = 0;
+        let workerError = null;
+        const workers = Array.from(
+            {length: Math.min(concurrency, chunksToVerify.length)},
+            async () => {
+                while (cursor < chunksToVerify.length && !workerError) {
+                    const chunk = chunksToVerify[cursor++];
+                    try {
+                        await uploadChunk(chunk);
+                    } catch (error) {
+                        workerError = error;
+                        throw error;
+                    }
+                }
+            }
+        );
+        await Promise.allSettled(workers);
+        if (workerError) throw workerError;
+
+        setUploadProgress("正在校验并重组文件…", "所有分片已传输，正在逐个重组和校验原始文件", 99);
+        const completeResponse = await fetch("/api/tasks/" + task.id + "/complete", {
+            method: "POST",
+            headers: {"Cache-Control": "no-cache"}
+        });
+        const completeBody = await completeResponse.json();
+        if (!completeResponse.ok) {
+            throw new Error(completeBody.error || ("任务完成失败（HTTP " + completeResponse.status + "）"));
+        }
+        writePendingTask(null);
+        await loadFolder(task.folder_id);
+        const skippedNote = skippedFiles.length
+            ? "\n另有 " + skippedFiles.length + " 个末尾文件因超过 2 GiB 未发送：" +
+                skippedFiles.map(file => file.name).join("、")
+            : "";
+        openMessage({
+            title: "文件传输完成 🎉",
+            message: "成功传输 " + completeBody.files.length + " 个完整文件。\n总计 " +
+                formatBytes(totalBytes) + "。\n任务编号：" + task.id + skippedNote,
+            type: "success"
+        });
+        // Rename popup, exactly once per device: the server reports
+        // first_completed on the completed task, so the popup shows
+        // only when this was the device's first completed upload AND
+        // the device is still unnamed. A dismiss ("暂不改名") never
+        // asks again — the server counts completed uploads, so every
+        // later upload reports first_completed=false. The device name
+        // can still be changed any time by clicking the name label.
+        const completedDevice = completeBody.task && completeBody.task.device;
+        if (completedDevice && completedDevice.first_completed === true &&
+            completedDevice.named === false) {
+            const name = await askRenameDevice();
+            if (name) await renameDevice(name, completedDevice.device_id);
+        }
+    } catch (error) {
+        if (taskId) console.error("xFile task failed; resumable task retained", taskId, error);
+        openMessage({
+            title: "文件传输未完成",
+            message: error.message + "\n如需继续，请重新选择完全相同的文件。",
+            type: "danger"
+        });
+    } finally {
+        state.uploading = false;
+        els.uploadBtn.disabled = false;
+        els.newFolderBtn.disabled = false;
+        window.setTimeout(hideUploadProgress, 1200);
+        els.fileInput.value = "";
+    }
+}
+els.uploadBtn.addEventListener("click", () => {
+    if (!state.uploading) {
+        els.fileInput.click();
+    }
+});
+
+els.fileInput.addEventListener("change", () => {
+    const files = Array.from(els.fileInput.files || []);
+
+    if (files.length) {
+        uploadFiles(files);
+    }
+});
+
+// Manual rename at any time: click the device-name label. Before the
+// first upload the server does not know the device yet, so renameDevice
+// saves the name locally and it is bound at the next Task creation.
+els.deviceNameLabel.addEventListener("click", async () => {
+    const name = await askRenameDevice({
+        title: "给这台设备改个名字",
+        message: "改个名字（例如：家里、单位），以后上传的文件会进入以该名字命名的文件夹。"
+    });
+    if (name) await renameDevice(name);
+});
+
+els.newFolderBtn.addEventListener(
+    "click",
+    createFolder
+);
+
+els.selectAllBtn.addEventListener("click", () => {
+    const files = state.currentData?.files || [];
+
+    if (!files.length) {
+        return;
+    }
+
+    const allSelected = files.every(
+        file => state.selectedVersionIds.has(file.version_id)
+    );
+
+    if (allSelected) {
+        files.forEach(file => {
+            state.selectedVersionIds.delete(
+                file.version_id
+            );
+        });
+    } else {
+        files.forEach(file => {
+            state.selectedVersionIds.add(
+                file.version_id
+            );
+        });
+    }
+
+    renderList(state.currentData);
+});
+
+els.downloadSelectedBtn.addEventListener(
+    "click",
+    downloadSelected
+);
+
+els.deleteSelectedBtn.addEventListener(
+    "click",
+    deleteSelected
+);
+
+els.refreshBtn.addEventListener(
+    "click",
+    () => loadFolder(state.currentFolderId)
+);
+
+els.modalBackdrop.addEventListener("click", event => {
+    if (event.target === els.modalBackdrop) {
+        closeModal();
+    }
+});
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+        closeModal();
+    }
+});
+
+initDevice();
+loadFolder("root");
+</script>
+</body>
+</html>

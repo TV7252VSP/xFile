@@ -1,0 +1,21 @@
+services:
+  xfile:
+    build:
+      context: ../server
+      dockerfile: ../deploy/Dockerfile
+    image: xfile:latest
+    container_name: xfile-transfer
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+      XFILE_CONFIG_PATH: /config/config.json
+    volumes:
+      - ./config/config.json:/config/config.json:ro
+      - xfile-data:/data/uploads
+    ports:
+      - "127.0.0.1:9000:9000"
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m,mode=1777
+volumes:
+  xfile-data:
