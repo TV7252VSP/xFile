@@ -12,6 +12,17 @@
 
 ## 部署
 见 `deploy/`：Docker Compose + nginx Basic Auth 示例（域名为占位符）。
+运行配置向导生成配置：`python3 deploy/setup-wizard.py`，按提示填写即可。
+
+## 可自定义配置（deploy/config/config.json）
+| 字段 | 含义 | 默认 |
+|---|---|---|
+| `retention_hours` | 文件版本保留小时数 | 168（7 天） |
+| `single_file_max_mb` | 单次传输最大 MiB | 2048 |
+| `total_capacity_gb` | 最大占用空间 GB | 30 |
+| `max_filename_length` | 文件名最大长度 | 255 |
+
+切片大小固定 50 MiB，服务端与网页/a-Shell 客户端须一致，暂不可配置。
 
 ## 客户端
 目前两种：
